@@ -26,18 +26,22 @@ pathlib.Path('/tmp/tumbuh-demo.json').write_text(json.dumps(dict(format='tumbuh-
 PY
 adb push /tmp/tumbuh-demo.json /data/local/tmp/tumbuh-demo.json
 adb shell 'mkdir -p /data/data/com.vanipy.tumbuh/files; cp /data/local/tmp/tumbuh-demo.json /data/data/com.vanipy.tumbuh/files/tumbuh-demo.json; chown -R $(stat -c %u /data/data/com.vanipy.tumbuh):$(stat -c %g /data/data/com.vanipy.tumbuh) /data/data/com.vanipy.tumbuh/files'
+# tindak rejects non-synthetic demo feeds (DemoFeed.isSynthetic), so the seed uses
+# its DEMO format: section titles start "DEMO - ", item ids start "demo-". Demo-mode
+# keys are stored with a demo_ prefix in tindak_widget.xml.
 python3 - <<'PYSEED'
 import json,xml.etree.ElementTree as E
-feed=dict(generated_at='2026-01-01T00:00:00Z', sections=[dict(id='demo',title='Synthetic list',items=[dict(id=str(i),title='Read chapter '+str(i),note='Next small step',status='open') for i in range(1,7)])])
-root=E.Element('map');E.SubElement(root,'string',name='feed').text=json.dumps(feed)
+feed=dict(generated_at='2026-01-01T00:00:00Z', sections=[dict(id='demo-chapters',title='DEMO - Chapters',items=[dict(id='demo-chapter-'+str(i),title='DEMO: Read chapter '+str(i),note='Next small step',status='open') for i in range(1,7)])])
+root=E.Element('map');E.SubElement(root,'boolean',name='demo_mode',value='true')
+E.SubElement(root,'string',name='demo_feed').text=json.dumps(feed)
 E.ElementTree(root).write('/tmp/tindak-demo.xml', encoding='utf-8', xml_declaration=True)
 PYSEED
 adb shell am force-stop com.vanipy.tindak
 adb push /tmp/tindak-demo.xml /data/local/tmp/tindak-demo.xml
-adb shell 'mkdir -p /data/data/com.vanipy.tindak/shared_prefs; cp /data/local/tmp/tindak-demo.xml /data/data/com.vanipy.tindak/shared_prefs/instinct_widget.xml; chown -R $(stat -c %u /data/data/com.vanipy.tindak):$(stat -c %g /data/data/com.vanipy.tindak) /data/data/com.vanipy.tindak/shared_prefs'
+adb shell 'mkdir -p /data/data/com.vanipy.tindak/shared_prefs; cp /data/local/tmp/tindak-demo.xml /data/data/com.vanipy.tindak/shared_prefs/tindak_widget.xml; chown -R $(stat -c %u /data/data/com.vanipy.tindak):$(stat -c %g /data/data/com.vanipy.tindak) /data/data/com.vanipy.tindak/shared_prefs'
 # Android15 keeps a force-stopped app widget suspended until explicit launch.
 # This starts synthetic fixture apps in this disposable emulator only.
-for p in menit tumbuh denyut kemas; do
+for p in tindak menit tumbuh denyut kemas; do
  adb shell am start -W -n "com.vanipy.$p/.MainActivity"
 done
 adb shell appwidget grantbind --package com.vanipy.widgethost --user 0

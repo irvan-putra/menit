@@ -7,7 +7,7 @@ on:
         type: string
         required: true
       tindak_only:
-        description: Capture only the renamed tindak candidate using unchanged layout dependencies
+        description: Capture only the tindak widget using unchanged layout dependencies
         type: boolean
         default: false
 permissions:
