@@ -39,6 +39,7 @@ jobs:
           NEW_TAG: ${{ inputs.new_tag }}
           REHEARSAL: ${{ inputs.rehearsal }}
           GH_TOKEN: ${{ github.token }}
+          SEED_TAP_TEXT: "Demo data"
         with:
           api-level: 34
           arch: x86_64
