@@ -99,14 +99,13 @@ jobs:
           grep -q 'BIND_ACCESSIBILITY_SERVICE' manifest.txt
           grep -q 'com.vanipy.menit.diag.DiagService' manifest.txt
           [ "$(grep -c 'E: provider \|E: receiver ' manifest.txt)" = 0 ]
-          sha256sum "$out" | tee "$out.sha256"
+          sha256sum "$out"   # logged only; no sidecar asset
       - name: Upload signed test APK artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: menit-diag-signed-test
           path: |
             menit-diag-v*.apk
-            menit-diag-v*.apk.sha256
             verify.txt
             badging.txt
             manifest.txt
