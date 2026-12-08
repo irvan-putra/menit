@@ -27,6 +27,7 @@ The time each app was the one on screen, from Android's UsageStats events. Scree
 
 ## Roadmap (not built)
 
+- A checking-status pill, so you can see when Menit is checking: a status-bar pill (an Android 16 Live Update, degrading to a normal notification below Android 16) shown while the app reads usage data. From the [Continue Reading pill](https://vanipy.com/kaji/continue-reading-pill/) note. Idea only; nothing built.
 - Automatic updates, so test builds do not need manual installs.
 - User-editable AI app list.
 - Telling AI websites or bots apart inside mixed apps. This remains unbuilt; see [exploratory measurement options and limits](docs/research/measuring-ai-use-inside-mixed-apps.md). Candidates need a clear opt-in, minimal data (never raw screen content) and a check against Android's restricted settings for sideloaded apps.
