@@ -35,7 +35,7 @@ The time each app was the one on screen, from Android's UsageStats events. Scree
 
 ## Build and CI
 
-The main app uses `gradle :app:testDebugUnitTest :app:assembleDebug` (Gradle 8.7, JDK 17, Android SDK 34), or `tools/build-local.sh SDK_DIR VERSION` for a Gradle-free build. CI runs tests and builds a debug APK on pushes to `main` and pull requests. Those runs do not upload an APK. A manual workflow dispatch can upload a versioned debug APK artifact only when `build_test_artifact` is explicitly enabled. This is a test artifact, not a signed release; there is no release publication or stable signing key.
+The main app uses `gradle :app:testDebugUnitTest :app:assembleDebug` (Gradle 8.7, JDK 17, Android SDK 34), or `tools/build-local.sh SDK_DIR VERSION` for a Gradle-free build. CI runs tests and builds a debug APK on pushes to `main` and pull requests. Those runs do not upload an APK. A manual workflow dispatch can upload a versioned debug APK artifact only when `build_test_artifact` is explicitly enabled. This is a test artifact, not a signed release; there is no release publication or stable signing key. When a signed release is published, updates will be manual: install the latest APK over the existing app; there is no in-app updater.
 
 The separate diagnostic runs its real-store host scenarios and Gradle tests/build through [a second, artifact-free workflow](.github/workflows/build-diagnostic.yml). It does not change the main app's manifest, application ID or signing identity.
 
