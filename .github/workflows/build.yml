@@ -64,7 +64,7 @@ jobs:
       - name: Prefetch Gradle test runtime dependencies
         run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:prefetchRobolectricTestDependencies
       - name: Test and build offline
-        run: /tmp/gradle-8.7/bin/gradle --no-daemon --offline :app:testDebugUnitTest :app:assembleDebug
+        run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
       - name: Upload UI and widget snapshots
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

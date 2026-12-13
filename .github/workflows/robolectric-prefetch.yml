@@ -29,4 +29,4 @@ jobs:
       - name: Prefetch Gradle test runtime dependencies
         run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:prefetchRobolectricTestDependencies
       - name: Run all tests using local Android framework jars
-        run: /tmp/gradle-8.7/bin/gradle --no-daemon --offline :app:testDebugUnitTest
+        run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:testDebugUnitTest
