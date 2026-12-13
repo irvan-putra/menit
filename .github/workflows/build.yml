@@ -34,8 +34,6 @@ jobs:
               - 'gradle.properties'
               - '.github/workflows/build.yml'
               - '.github/workflows/robolectric-prefetch.yml'
-              - 'tools/prefetch-robolectric.py'
-              - 'app/src/test/resources/robolectric/robolectric-deps.properties'
   apk:
     needs: changes
     if: ${{ github.event_name == 'workflow_dispatch' || needs.changes.outputs.android == 'true' }}
@@ -57,18 +55,12 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.m2/repository
-            app/src/test/resources/robolectric/*.jar
-          key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'build.gradle', 'settings.gradle', 'gradle.properties', 'tools/prefetch-robolectric.py') }}
-      - name: Prefetch Robolectric Android framework jars
-        run: python3 tools/prefetch-robolectric.py
-      # Prefetch by running the real tasks with the network up. This is also where an
-      # unreachable Maven fails, loudly and once, as a dependency resolution error instead
-      # of as a pile of test failures.
-      - name: Prefetch Gradle dependencies (online)
-        run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest
-      # The proof: the same tasks again with Gradle --offline, so nothing can be fetched.
-      - name: Test and build offline (Gradle --offline)
-        run: /tmp/gradle-8.7/bin/gradle --no-daemon --offline --rerun-tasks :app:testDebugUnitTest :app:assembleDebug
+          key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'build.gradle', 'settings.gradle', 'gradle.properties') }}
+      # Gradle and Robolectric both resolve through the Maven Central mirror configured in
+      # settings.gradle and app/build.gradle; ~/.m2/repository keeps the framework jars
+      # between runs.
+      - name: Test and build
+        run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
       - name: Upload UI and widget snapshots
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
