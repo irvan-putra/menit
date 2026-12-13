@@ -1,5 +1,9 @@
 name: Build filter proof
 on:
+  push:
+    branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       force_android:
@@ -28,6 +32,8 @@ jobs:
               - 'settings.gradle'
               - 'gradle.properties'
               - '.github/workflows/build.yml'
+              - '.github/workflows/validate-build-filters.yml'
+              - '.github/workflows/validate-build-filters.yml'
               - '.github/workflows/robolectric-prefetch.yml'
               - 'tools/prefetch-robolectric.py'
               - 'app/src/test/resources/robolectric/robolectric-deps.properties'
