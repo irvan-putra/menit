@@ -61,10 +61,14 @@ jobs:
           key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'build.gradle', 'settings.gradle', 'gradle.properties', 'tools/prefetch-robolectric.py') }}
       - name: Prefetch Robolectric Android framework jars
         run: python3 tools/prefetch-robolectric.py
-      - name: Prefetch Gradle test runtime dependencies
-        run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:prefetchRobolectricTestDependencies
-      - name: Test and build offline
-        run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      # Prefetch by running the real tasks with the network up. This is also where an
+      # unreachable Maven fails, loudly and once, as a dependency resolution error instead
+      # of as a pile of test failures.
+      - name: Prefetch Gradle dependencies (online)
+        run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      # The proof: the same tasks again with Gradle --offline, so nothing can be fetched.
+      - name: Test and build offline (Gradle --offline)
+        run: /tmp/gradle-8.7/bin/gradle --no-daemon --offline --rerun-tasks :app:testDebugUnitTest :app:assembleDebug
       - name: Upload UI and widget snapshots
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

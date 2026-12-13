@@ -26,7 +26,7 @@ jobs:
           key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'build.gradle', 'settings.gradle', 'gradle.properties', 'tools/prefetch-robolectric.py') }}
       - name: Prefetch Robolectric Android framework jars
         run: python3 tools/prefetch-robolectric.py
-      - name: Prefetch Gradle test runtime dependencies
-        run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:prefetchRobolectricTestDependencies
-      - name: Run all tests using local Android framework jars
+      - name: Prefetch Gradle dependencies (online)
         run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:testDebugUnitTest
+      - name: Run all tests offline (Gradle --offline)
+        run: /tmp/gradle-8.7/bin/gradle --no-daemon --offline --rerun-tasks :app:testDebugUnitTest
