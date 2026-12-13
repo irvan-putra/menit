@@ -23,6 +23,12 @@ jobs:
         run: grep -n "robolectric.dependency.repo" app/build.gradle
       - name: Run all tests with no cache
         run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:testDebugUnitTest
+      - name: Summarise the test results
+        if: always()
+        run: |
+          grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' \
+            app/build/test-results/testDebugUnitTest/*.xml \
+            | awk -F'"' '{t+=$2; s+=$4; f+=$6; e+=$8} END {print "tests=" t, "skipped=" s, "failures=" f, "errors=" e}'
       - name: List the framework jars Robolectric fetched
         if: always()
         run: find ~/.m2/repository/org/robolectric -name '*.jar' -printf '%10s %p\n' | sort -n
