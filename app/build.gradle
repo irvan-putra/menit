@@ -20,7 +20,10 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
-            all { systemProperty 'robolectric.graphicsMode', 'NATIVE' }
+            all {
+                systemProperty 'robolectric.graphicsMode', 'NATIVE'
+                systemProperty 'robolectric.dependency.dir', new File(rootDir, 'app/src/test/resources/robolectric').absolutePath
+            }
         }
     }
     buildTypes {
@@ -31,4 +34,12 @@ android {
 dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1' // test-only, not in the APK
+}
+
+// Resolve Gradle-managed dependencies before the test task starts. Robolectric also
+// downloads Android SDK jars itself at test runtime; those are prefetched separately.
+tasks.register('prefetchRobolectricTestDependencies') {
+    doLast {
+        configurations.getByName('testDebugUnitTestRuntimeClasspath').resolve()
+    }
 }

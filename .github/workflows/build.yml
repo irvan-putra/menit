@@ -28,8 +28,19 @@ jobs:
           curl -sL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
           echo "544c35d6bd849ae8a5ed0bcea39ba677dc40f49df7d1835561582da2009b961d  /tmp/g.zip" | sha256sum -c -
           unzip -q /tmp/g.zip -d /tmp
-      - name: Test and build
-        run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.m2/repository
+            app/src/test/resources/robolectric/*.jar
+          key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'build.gradle', 'settings.gradle', 'gradle.properties', 'tools/prefetch-robolectric.py') }}
+      - name: Prefetch Robolectric Android framework jars
+        run: python3 tools/prefetch-robolectric.py
+      - name: Prefetch Gradle test runtime dependencies
+        run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:prefetchRobolectricTestDependencies
+      - name: Test and build offline
+        run: /tmp/gradle-8.7/bin/gradle --no-daemon --offline :app:testDebugUnitTest :app:assembleDebug
       - name: Upload UI and widget snapshots
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
