@@ -72,8 +72,16 @@ jobs:
           rm -rf ~/.m2/repository/org/robolectric
           if unshare -rn true 2>/dev/null; then NET="unshare -rn"; else NET=""; echo "unshare unavailable: running with --offline only"; fi
           $NET /tmp/gradle-8.7/bin/gradle --no-daemon --offline -ProbolectricBundleDir=build/robolectric-bundle :app:testDebugUnitTest :app:assembleDebug
+      - name: Summarise the test results
+        run: |
+          grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' \
+            app/build/test-results/testDebugUnitTest/*.xml \
+            | awk -F'"' '{t+=$2; s+=$4; f+=$6; e+=$8} END {print "tests=" t, "skipped=" s, "failures=" f, "errors=" e}'
       - name: Prove nothing was fetched
-        run: test -z "$(find ~/.m2/repository/org/robolectric -name '*.jar' 2>/dev/null)"
+        run: |
+          left=$(find ~/.m2/repository/org/robolectric -name '*.jar' 2>/dev/null | wc -l)
+          echo "jars in ~/.m2/repository/org/robolectric after the offline run: $left"
+          test "$left" -eq 0
       - name: Upload UI and widget snapshots
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

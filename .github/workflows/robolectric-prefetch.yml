@@ -32,8 +32,18 @@ jobs:
         run: rm -rf ~/.m2/repository/org/robolectric
       - name: Run all tests with no network
         run: |
-          if unshare -rn true 2>/dev/null; then NET="unshare -rn"; else NET=""; echo "unshare unavailable: running with --offline only"; fi
+          if sudo -n unshare -n true 2>/dev/null; then
+            echo "network namespace: sudo unshare -n"
+            NET="sudo -E unshare -n"
+          elif unshare -rn true 2>/dev/null; then
+            echo "network namespace: unshare -rn"
+            NET="unshare -rn"
+          else
+            echo "no network namespace available: running with Gradle --offline only"
+            NET=""
+          fi
           $NET /tmp/gradle-8.7/bin/gradle --no-daemon --offline -ProbolectricBundleDir=build/robolectric-bundle :app:testDebugUnitTest
+          if [ -n "$NET" ]; then echo "network interfaces inside the namespace:"; $NET sh -c 'cat /proc/net/dev'; fi
       - name: Summarise the test results
         if: always()
         run: |
