@@ -22,7 +22,11 @@ android {
             includeAndroidResources = true
             all {
                 systemProperty 'robolectric.graphicsMode', 'NATIVE'
-                systemProperty 'robolectric.dependency.dir', new File(rootDir, 'app/src/test/resources/robolectric').absolutePath
+                // Robolectric downloads the Android framework jars it runs against at
+                // test time. Point it at a mirror of Maven Central instead of
+                // repo1.maven.org, so a flaky origin does not turn into red tests.
+                systemProperty 'robolectric.dependency.repo.id', 'central-mirror'
+                systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'
             }
         }
     }

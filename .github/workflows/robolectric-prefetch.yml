@@ -1,10 +1,12 @@
-name: Robolectric prefetch proof
+name: Robolectric mirror proof
+# Dispatch-only proof that the tests fetch their Android framework jars from the configured
+# mirror and pass. It restores no cache, so every jar the run needs is downloaded during it.
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  prefetch:
+  proof:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -17,16 +19,10 @@ jobs:
           curl -fsSL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
           echo '544c35d6bd849ae8a5ed0bcea39ba677dc40f49df7d1835561582da2009b961d  /tmp/g.zip' | sha256sum -c -
           unzip -q /tmp/g.zip -d /tmp
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.m2/repository
-            app/src/test/resources/robolectric/*.jar
-          key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'build.gradle', 'settings.gradle', 'gradle.properties', 'tools/prefetch-robolectric.py') }}
-      - name: Prefetch Robolectric Android framework jars
-        run: python3 tools/prefetch-robolectric.py
-      - name: Prefetch Gradle dependencies (online)
+      - name: Show the Robolectric repository in use
+        run: grep -n "robolectric.dependency.repo" app/build.gradle
+      - name: Run all tests with no cache
         run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:testDebugUnitTest
-      - name: Run all tests offline (Gradle --offline)
-        run: /tmp/gradle-8.7/bin/gradle --no-daemon --offline --rerun-tasks :app:testDebugUnitTest
+      - name: List the framework jars Robolectric fetched
+        if: always()
+        run: find ~/.m2/repository/org/robolectric -name '*.jar' -printf '%10s %p\n' | sort -n
