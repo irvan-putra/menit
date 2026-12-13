@@ -42,7 +42,7 @@ tasks.register('prefetchRobolectricTestDependencies') {
     doLast {
         configurations.getByName('debugUnitTestRuntimeClasspath').resolve()
         configurations.getByName('debugCompileClasspath').resolve()
-        configurations.getByName('debugRuntimeClasspath').resolve()
         configurations.getByName('debugUnitTestCompileClasspath').resolve()
+        configurations.getByName('debugRuntimeClasspath').resolve()
     }
 }
