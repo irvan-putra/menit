@@ -42,10 +42,10 @@ jobs:
             echo "no network namespace available: running with Gradle --offline only"
             NET=""
           fi
-          $NET /tmp/gradle-8.7/bin/gradle --no-daemon --offline -ProbolectricBundleDir=build/robolectric-bundle :app:testDebugUnitTest
-          if [ -n "$NET" ]; then echo "network interfaces inside the namespace:"; $NET sh -c 'cat /proc/net/dev'; fi
+          # Inside a network namespace the only interface is loopback, which has to be brought
+          # up for Gradle to bind its daemon socket. Nothing routes out.
+          $NET sh -c 'ip link set lo up 2>/dev/null; echo "interfaces:"; cat /proc/net/dev; /tmp/gradle-8.7/bin/gradle --no-daemon --offline -ProbolectricBundleDir=build/robolectric-bundle :app:testDebugUnitTest'
       - name: Summarise the test results
-        if: always()
         run: |
           grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' \
             app/build/test-results/testDebugUnitTest/*.xml \
