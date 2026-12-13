@@ -2,6 +2,8 @@
 
 An Android app that estimates how much of your phone time goes to AI.
 
+The roadmap is the [Roadmap (not built)](#roadmap-not-built): one line per item, each pointing at its issue.
+
 ## Privacy of the main Menit app
 
 For the main Menit APK:
