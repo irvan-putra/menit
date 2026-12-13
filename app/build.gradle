@@ -40,6 +40,6 @@ dependencies {
 // downloads Android SDK jars itself at test runtime; those are prefetched separately.
 tasks.register('prefetchRobolectricTestDependencies') {
     doLast {
-        configurations.getByName('testDebugUnitTestRuntimeClasspath').resolve()
+        configurations.getByName('debugUnitTestRuntimeClasspath').resolve()
     }
 }
