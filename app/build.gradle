@@ -36,13 +36,9 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.14.1' // test-only, not in the APK
 }
 
-// Resolve Gradle-managed dependencies before the test task starts. Robolectric also
-// downloads Android SDK jars itself at test runtime; those are prefetched separately.
-tasks.register('prefetchRobolectricTestDependencies') {
-    doLast {
-        configurations.getByName('debugUnitTestRuntimeClasspath').resolve()
-        configurations.getByName('debugCompileClasspath').resolve()
-        configurations.getByName('debugUnitTestCompileClasspath').resolve()
-        configurations.getByName('debugRuntimeClasspath').resolve()
-    }
-}
+// There is no prefetch task here on purpose. Resolving the unit-test configurations by
+// hand (debugUnitTestCompileClasspath and friends) fails: the app's own unit-test compile
+// classpath depends on :app, and a manual resolve cannot choose among the app's variants.
+// CI prefetches by running the real tasks online first (:app:assembleDebug and
+// :app:testDebugUnitTest), then runs them again with Gradle --offline, which is the proof
+// that nothing is fetched at test time.
