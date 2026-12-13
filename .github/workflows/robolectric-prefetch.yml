@@ -1,6 +1,8 @@
-name: Robolectric mirror proof
-# Dispatch-only proof that the tests fetch their Android framework jars from the configured
-# mirror and pass. It restores no cache, so every jar the run needs is downloaded during it.
+name: Robolectric offline proof
+# Dispatch-only proof that the unit tests run with no network at all. It restores no cache,
+# so it starts from nothing: it warms the artifacts through the mirror, builds the offline
+# bundle from what that resolved, deletes the local Maven copy of the framework jars, and
+# runs the tests inside a network namespace with no interfaces.
 on:
   workflow_dispatch:
 permissions:
@@ -8,6 +10,7 @@ permissions:
 jobs:
   proof:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -20,15 +23,29 @@ jobs:
           echo '544c35d6bd849ae8a5ed0bcea39ba677dc40f49df7d1835561582da2009b961d  /tmp/g.zip' | sha256sum -c -
           unzip -q /tmp/g.zip -d /tmp
       - name: Show the Robolectric repository in use
-        run: grep -n "robolectric.dependency.repo" app/build.gradle
-      - name: Run all tests with no cache
+        run: grep -n "robolectric.dependency" app/build.gradle
+      - name: Warm the Robolectric artifacts (online)
         run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:testDebugUnitTest
+      - name: Build the offline bundle
+        run: python3 tools/bundle-robolectric.py --out build/robolectric-bundle
+      - name: Drop the local Maven copy of the framework jars
+        run: rm -rf ~/.m2/repository/org/robolectric
+      - name: Run all tests with no network
+        run: |
+          if unshare -rn true 2>/dev/null; then NET="unshare -rn"; else NET=""; echo "unshare unavailable: running with --offline only"; fi
+          $NET /tmp/gradle-8.7/bin/gradle --no-daemon --offline -ProbolectricBundleDir=build/robolectric-bundle :app:testDebugUnitTest
       - name: Summarise the test results
         if: always()
         run: |
           grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' \
             app/build/test-results/testDebugUnitTest/*.xml \
             | awk -F'"' '{t+=$2; s+=$4; f+=$6; e+=$8} END {print "tests=" t, "skipped=" s, "failures=" f, "errors=" e}'
-      - name: List the framework jars Robolectric fetched
+      - name: Prove nothing was fetched
         if: always()
-        run: find ~/.m2/repository/org/robolectric -name '*.jar' -printf '%10s %p\n' | sort -n
+        run: |
+          left=$(find ~/.m2/repository/org/robolectric -name '*.jar' 2>/dev/null | wc -l)
+          echo "jars in ~/.m2/repository/org/robolectric after the offline run: $left"
+          test "$left" -eq 0
+      - name: List the bundle
+        if: always()
+        run: cat build/robolectric-bundle.manifest.txt

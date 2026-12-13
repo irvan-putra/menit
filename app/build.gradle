@@ -22,11 +22,18 @@ android {
             includeAndroidResources = true
             all {
                 systemProperty 'robolectric.graphicsMode', 'NATIVE'
-                // Robolectric downloads the Android framework jars it runs against at
-                // test time. Point it at a mirror of Maven Central instead of
-                // repo1.maven.org, so a flaky origin does not turn into red tests.
-                systemProperty 'robolectric.dependency.repo.id', 'central-mirror'
-                systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'
+                // Robolectric resolves the Android framework jars it runs against itself.
+                // With -ProbolectricBundleDir=<dir> it reads them from that directory and
+                // fetches nothing; otherwise it fetches from the Maven Central mirror rather
+                // than repo1.maven.org, so a flaky origin does not turn into red tests.
+                // tools/bundle-robolectric.py builds the directory from what is resolved.
+                def bundle = project.findProperty('robolectricBundleDir')
+                if (bundle) {
+                    systemProperty 'robolectric.dependency.dir', rootProject.file(bundle).absolutePath
+                } else {
+                    systemProperty 'robolectric.dependency.repo.id', 'central-mirror'
+                    systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'
+                }
             }
         }
     }
