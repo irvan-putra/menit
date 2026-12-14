@@ -37,15 +37,15 @@ The time each app was the one on screen, from Android's UsageStats events. Scree
 
 ## Build and CI
 
-The main app uses `gradle :app:testDebugUnitTest :app:assembleDebug` (Gradle 8.7, JDK 17, Android SDK 34), or `tools/build-local.sh SDK_DIR VERSION` for a Gradle-free build. CI runs tests and builds a debug APK on pushes to `main` and pull requests. Those runs do not upload an APK.
+The main app uses `gradle :app:testDebugUnitTest :app:assembleDebug` (Gradle 8.7, JDK 17, Android SDK 34), or `tools/build-local.sh SDK_DIR VERSION` for a Gradle-free build. CI runs tests and builds a debug APK on pushes to `main` and pull requests, and only when the push touches an Android path: a documentation-only commit skips that job, so it cannot fail on a dependency download. Gradle and the Robolectric framework jars both resolve through a Maven Central mirror (`maven-central.storage-download.googleapis.com`) instead of `repo1.maven.org`, so a flaky origin does not turn into red tests; [issue #6](https://github.com/irvan-putra/menit/issues/6) has the history. Those runs do not upload an APK.
 
 sign-test-apk.yml is a manual workflow. It builds, signs and verifies a test APK and uploads it as a workflow artifact. It never creates a release, tag or commit; a person attaches the APK to a release by hand. It signs with the repository secrets MENIT_SIGNING_KEYSTORE_BASE64, MENIT_SIGNING_STORE_PASSWORD, MENIT_SIGNING_KEY_PASSWORD and MENIT_SIGNING_KEY_ALIAS.
 
 Releases are published by hand and marked prerelease while the app is in progress. Two exist, v0.2.2 and v0.2.3, and both APKs are signed with the same certificate, SHA-256 482e19a17c728edbdf41479131a58722e0f0e80903f83e204ae402df6b25dafa. That shared certificate is what lets a new build install over an earlier one.
 
-Updates are manual: install the latest APK over the existing app. There is no in-app updater.
+upgrade-proof.yml checks that the install-over path works. It installs the previous APK, snapshots the app's private files, installs the new APK over it, then verifies those files survive and the new app launches. It passed on 29 November 2026 from v0.2.2 to v0.2.3. It has only ever run on an emulator, never on a real phone.
 
-upgrade-proof.yml checks that the install-over path works. It installs the previous APK, snapshots the app's private files, installs the new APK over it, then verifies those files survive and the new app launches. It runs on an emulator.
+Updates are manual: install the latest APK over the existing app. There is no in-app updater.
 
 The separate diagnostic runs its real-store host scenarios and Gradle tests/build through [a second, artifact-free workflow](.github/workflows/build-diagnostic.yml). It does not change the main app's manifest, application ID or signing identity.
 
