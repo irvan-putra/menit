@@ -37,7 +37,15 @@ The time each app was the one on screen, from Android's UsageStats events. Scree
 
 ## Build and CI
 
-The main app uses `gradle :app:testDebugUnitTest :app:assembleDebug` (Gradle 8.7, JDK 17, Android SDK 34), or `tools/build-local.sh SDK_DIR VERSION` for a Gradle-free build. CI runs tests and builds a debug APK on pushes to `main` and pull requests, and only when the push touches an Android path: a documentation-only commit skips that job, so it cannot fail on a dependency download. Gradle and the Robolectric framework jars both resolve through a Maven Central mirror (`maven-central.storage-download.googleapis.com`) instead of `repo1.maven.org`, so a flaky origin does not turn into red tests; [issue #6](https://github.com/irvan-putra/menit/issues/6) has the history. Those runs do not upload an APK. A manual workflow dispatch can upload a versioned debug APK artifact only when `build_test_artifact` is explicitly enabled. That artifact is a test build, not a release. Releases are cut by hand instead: the manual sign-test workflow builds, tests and signs an APK with the Menit key, and the signed APK is attached to the release here rather than published by a workflow. v0.2.2 and v0.2.3 are both signed with the same certificate, and the emulator upgrade proof passed on 29 November 2026: v0.2.2 was installed and launched, then v0.2.3 was installed over it and its first-launch data survived. That proof has only ever run on an emulator, never on a real phone. Updates are manual installs over the existing app; there is no in-app updater.
+The main app uses `gradle :app:testDebugUnitTest :app:assembleDebug` (Gradle 8.7, JDK 17, Android SDK 34), or `tools/build-local.sh SDK_DIR VERSION` for a Gradle-free build. CI runs tests and builds a debug APK on pushes to `main` and pull requests. Those runs do not upload an APK.
+
+sign-test-apk.yml is a manual workflow. It builds, signs and verifies a test APK and uploads it as a workflow artifact. It never creates a release, tag or commit; a person attaches the APK to a release by hand. It signs with the repository secrets MENIT_SIGNING_KEYSTORE_BASE64, MENIT_SIGNING_STORE_PASSWORD, MENIT_SIGNING_KEY_PASSWORD and MENIT_SIGNING_KEY_ALIAS.
+
+Releases are published by hand and marked prerelease while the app is in progress. Two exist, v0.2.2 and v0.2.3, and both APKs are signed with the same certificate, SHA-256 482e19a17c728edbdf41479131a58722e0f0e80903f83e204ae402df6b25dafa. That shared certificate is what lets a new build install over an earlier one.
+
+Updates are manual: install the latest APK over the existing app. There is no in-app updater.
+
+upgrade-proof.yml checks that the install-over path works. It installs the previous APK, snapshots the app's private files, installs the new APK over it, then verifies those files survive and the new app launches. It runs on an emulator.
 
 The separate diagnostic runs its real-store host scenarios and Gradle tests/build through [a second, artifact-free workflow](.github/workflows/build-diagnostic.yml). It does not change the main app's manifest, application ID or signing identity.
 
