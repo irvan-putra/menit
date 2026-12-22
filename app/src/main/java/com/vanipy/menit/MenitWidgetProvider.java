@@ -77,8 +77,7 @@ public class MenitWidgetProvider extends AppWidgetProvider {
             StringBuilder apps = new StringBuilder();
             for (int i = 0; i < r.aiRows.size() && i < 3; i++) {
                 if (i > 0) apps.append("  ·  ");
-                String name = AiCatalog.nameOf(r.aiRows.get(i).pkg);
-                apps.append(name == null ? r.aiRows.get(i).pkg : name)
+                apps.append(AiCatalog.displayName(r.aiRows.get(i).pkg))
                     .append(' ').append(Report.format(r.aiRows.get(i).ms));
             }
             if (apps.length() == 0) apps.append("No AI app use found today");

@@ -50,6 +50,12 @@ public final class AiCatalog {
         return Kind.OTHER;
     }
 
+    /** What to show for a package: its catalog name, or the package itself when unlisted. */
+    public static String displayName(String pkg) {
+        String n = nameOf(pkg);
+        return n != null ? n : pkg;
+    }
+
     /** Display name from the catalog, or null if the package is not listed. */
     public static String nameOf(String pkg) {
         String n = AI.get(pkg);

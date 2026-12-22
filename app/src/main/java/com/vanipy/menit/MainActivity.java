@@ -21,6 +21,10 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends Activity {
+    /** How an intent leaves the app. A test replaces it to reach the no-handler fallback. */
+    interface IntentLauncher { void launch(Intent intent); }
+    IntentLauncher launcher = this::startActivity;
+
     private static final int INK = Color.rgb(24, 28, 36);
     private static final int MUTED = Color.rgb(96, 104, 118);
     private static final int ACCENT = Color.rgb(31, 111, 235);
@@ -164,6 +168,14 @@ public class MainActivity extends Activity {
         root.addView(b);
     }
 
+    /** The usage-access setting for this app, or the plain setting when nothing handles it. */
+    private void openUsageSettings() {
+        Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+        i.setData(Uri.parse("package:" + getPackageName()));
+        try { launcher.launch(i); }
+        catch (Exception e) { launcher.launch(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); }
+    }
+
     private void renderPermission() {
         text("One permission needed", 20, INK, true);
         space(8);
@@ -174,12 +186,7 @@ public class MainActivity extends Activity {
         space(20);
         Button go = new Button(this);
         go.setText("Open Usage access settings");
-        go.setOnClickListener(v -> {
-            Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
-            i.setData(Uri.parse("package:" + getPackageName()));
-            try { startActivity(i); }
-            catch (Exception e) { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); }
-        });
+        go.setOnClickListener(v -> openUsageSettings());
         root.addView(go);
         space(12);
         text("In the list, pick menit and switch on \"Allow usage tracking\", then come back.", 13, MUTED, false);
@@ -195,8 +202,7 @@ public class MainActivity extends Activity {
     }
 
     private void bar(Report.Row row, long whole, int color) {
-        String name = AiCatalog.nameOf(row.pkg);
-        if (name == null) name = row.pkg;
+        String name = AiCatalog.displayName(row.pkg);
         LinearLayout line = new LinearLayout(this);
         line.setOrientation(LinearLayout.HORIZONTAL);
         TextView n = new TextView(this);
