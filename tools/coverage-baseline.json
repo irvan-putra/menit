@@ -1,0 +1,51 @@
+{
+ "totals": {
+  "instructions": 1718,
+  "branches": 105,
+  "functions": 42,
+  "lines": 304
+ },
+ "files": {
+  "instructions": {
+   "com/vanipy/menit/AiCatalog.java": 178,
+   "com/vanipy/menit/DemoData.java": 54,
+   "com/vanipy/menit/DemoMode.java": 20,
+   "com/vanipy/menit/Event.java": 12,
+   "com/vanipy/menit/MainActivity.java": 786,
+   "com/vanipy/menit/MenitWidgetProvider.java": 287,
+   "com/vanipy/menit/Report.java": 185,
+   "com/vanipy/menit/Sessionizer.java": 114,
+   "com/vanipy/menit/UsageReader.java": 82
+  },
+  "branches": {
+   "com/vanipy/menit/AiCatalog.java": 6,
+   "com/vanipy/menit/MainActivity.java": 30,
+   "com/vanipy/menit/MenitWidgetProvider.java": 30,
+   "com/vanipy/menit/Report.java": 16,
+   "com/vanipy/menit/Sessionizer.java": 14,
+   "com/vanipy/menit/UsageReader.java": 9
+  },
+  "functions": {
+   "com/vanipy/menit/AiCatalog.java": 4,
+   "com/vanipy/menit/DemoData.java": 2,
+   "com/vanipy/menit/DemoMode.java": 2,
+   "com/vanipy/menit/Event.java": 1,
+   "com/vanipy/menit/MainActivity.java": 16,
+   "com/vanipy/menit/MenitWidgetProvider.java": 6,
+   "com/vanipy/menit/Report.java": 6,
+   "com/vanipy/menit/Sessionizer.java": 3,
+   "com/vanipy/menit/UsageReader.java": 2
+  },
+  "lines": {
+   "com/vanipy/menit/AiCatalog.java": 33,
+   "com/vanipy/menit/DemoData.java": 10,
+   "com/vanipy/menit/DemoMode.java": 4,
+   "com/vanipy/menit/Event.java": 5,
+   "com/vanipy/menit/MainActivity.java": 143,
+   "com/vanipy/menit/MenitWidgetProvider.java": 43,
+   "com/vanipy/menit/Report.java": 23,
+   "com/vanipy/menit/Sessionizer.java": 25,
+   "com/vanipy/menit/UsageReader.java": 18
+  }
+ }
+}
