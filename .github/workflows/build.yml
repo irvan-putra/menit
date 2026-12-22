@@ -35,6 +35,35 @@ jobs:
               - '.github/workflows/build.yml'
               - '.github/workflows/robolectric-prefetch.yml'
               - 'tools/bundle-robolectric.py'
+  coverage:
+    needs: changes
+    if: ${{ needs.changes.outputs.android == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Gradle 8.7 (checksum verified)
+        run: |
+          curl -sL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          echo "544c35d6bd849ae8a5ed0bcea39ba677dc40f49df7d1835561582da2009b961d  /tmp/g.zip" | sha256sum -c -
+          unzip -q /tmp/g.zip -d /tmp
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.m2/repository
+          key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'build.gradle', 'settings.gradle', 'gradle.properties') }}
+      # Every measure at 100% and at or above the recorded numbers, with no exclusions.
+      # The script exits non-zero on any drop and on any measure below 100.
+      - name: Coverage gate
+        run: |
+          /tmp/gradle-8.7/bin/gradle --no-daemon :app:jacocoTestReport
+          python3 tools/coverage-ratchet.py
+
   apk:
     needs: changes
     if: ${{ github.event_name == 'workflow_dispatch' || needs.changes.outputs.android == 'true' }}
