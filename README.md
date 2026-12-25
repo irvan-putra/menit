@@ -57,9 +57,9 @@ The main Menit app has no third-party runtime libraries. JUnit (EPL-1.0) and Rob
 
 ## License
 
-SPDX-License-Identifier: GPL-3.0-only
+SPDX-License-Identifier: AGPL-3.0-only
 
-The Menit source is licensed under GPL-3.0-only. See [LICENSE](LICENSE) for the full license text.
+The Menit source is licensed under AGPL-3.0-only. See [LICENSE](LICENSE) for the full license text.
 
 ---
 
