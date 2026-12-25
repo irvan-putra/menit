@@ -1,0 +1,1 @@
+Throwaway: measures the committer of a rebase-merged commit.
