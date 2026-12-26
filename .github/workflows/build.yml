@@ -59,10 +59,14 @@ jobs:
           key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'build.gradle', 'settings.gradle', 'gradle.properties') }}
       # Every measure at 100% and at or above the recorded numbers, with no exclusions.
       # The script exits non-zero on any drop and on any measure below 100.
+      # The report, then the gate, each judging what it found: a failing test run used
+      # to take the report with it, so there was nothing to record and nothing to judge.
+      - name: The JaCoCo report, whatever the tests did
+        if: always()
+        run: /tmp/gradle-8.7/bin/gradle --no-daemon :app:jacocoTestReport
       - name: Coverage gate
-        run: |
-          /tmp/gradle-8.7/bin/gradle --no-daemon :app:jacocoTestReport
-          python3 tools/coverage-gate.py
+        if: always()
+        run: python3 tools/coverage-gate.py
       - name: Record this run's coverage in the repository
         # The history lives where the work does: each repository with a gate writes its own
         # point in its own run, and patuh reads those public files. One point per run, keyed on
