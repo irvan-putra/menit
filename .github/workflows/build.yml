@@ -62,7 +62,7 @@ jobs:
       - name: Coverage gate
         run: |
           /tmp/gradle-8.7/bin/gradle --no-daemon :app:jacocoTestReport
-          python3 tools/coverage-ratchet.py
+          python3 tools/coverage-gate.py
       - name: Record this run's coverage in the repository
         # The history lives where the work does: each repository with a gate writes its own
         # point in its own run, and patuh reads those public files. One point per run, keyed on
