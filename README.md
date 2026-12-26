@@ -34,6 +34,7 @@ The time each app was the one on screen, from Android's UsageStats events. Scree
 - User-editable AI app list. Tracked as issue #3.
 - Telling AI websites or bots apart inside mixed apps. This remains unbuilt; see [exploratory measurement options and limits](docs/research/measuring-ai-use-inside-mixed-apps.md). Candidates need a clear opt-in, minimal data (never raw screen content) and a check against Android's restricted settings for sideloaded apps. Tracked as issue #4.
 - Publishing a signed release without hand-attaching the APK, and an upgrade proof on a real phone. The key exists and both recent releases are signed with it; what is missing is that the signed APK is attached to each release by hand, and that the upgrade proof has only ever run on an emulator. Tracked as issue #5.
+- The page's script measured in a real browser: `tools/coverage.mjs` fills the demo set, adds an entry, removes a row and clears the list, and prints the ranges the page actually runs (44 of 54 today). The export and import paths and the validation messages are still unmeasured. Tracked as issue #11.
 
 ## Build and CI
 
